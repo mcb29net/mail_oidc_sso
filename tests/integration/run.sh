@@ -49,7 +49,7 @@ wait_for() { # description, command...
 stalwart() { # method, arguments
 	local response
 	response=$(curl -fsS -u admin:admin -H 'Content-Type: application/json' "http://$(docker compose port stalwart 8080)/jmap/" \
-		-d "$(jq -n --arg method "$1" --argjson arguments "$2" '{using: ["urn:ietf:params:jmap:core", "urn:stalwart:jmap"], methodCalls: [[$method, $arguments, "0"]]}')")
+		-d "$(jq -n --arg method "$1" --argjson arguments "$2" '{using: ["urn:ietf:params:jmap:core", "urn:stalwart:jmap"], methodCalls: [[$method, $arguments, "0"]]}')") || return 1 # "set -e" is off inside wait_for
 	if jq -e '.methodResponses[0] | .[0] == "error" or .[1].notCreated or .[1].notUpdated' <<<"$response" >/dev/null; then
 		echo "$1 failed: $response" >&2; return 1
 	fi
