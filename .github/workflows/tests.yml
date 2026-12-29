@@ -1,0 +1,68 @@
+# SPDX-FileCopyrightText: 2026 mcb29net
+# SPDX-License-Identifier: MIT
+name: Tests
+on:
+  push:
+    branches: [main]
+  pull_request:
+  schedule:
+    # Detect new releases of Mail, user_oidc, Nextcloud or Stalwart that break this app
+    - cron: '17 4 * * 1'
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  static:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: shivammathur/setup-php@v2
+        with:
+          php-version: '8.4'
+          coverage: none
+      - run: composer validate --strict
+      - run: composer install --no-interaction --no-progress
+      - run: composer cs:check
+      - run: composer psalm
+      - name: Validate info.xml
+        run: |
+          sudo apt-get install --yes --no-install-recommends libxml2-utils
+          curl -fsSLo /tmp/info.xsd https://raw.githubusercontent.com/nextcloud/server/master/resources/app-info.xsd
+          xmllint --noout --schema /tmp/info.xsd appinfo/info.xml
+      - run: shellcheck tests/integration/run.sh
+
+  unit:
+    runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        php: ['8.2', '8.3', '8.4', '8.5']
+    steps:
+      - uses: actions/checkout@v4
+      - uses: shivammathur/setup-php@v2
+        with:
+          php-version: ${{ matrix.php }}
+          coverage: none
+      - run: composer install --no-interaction --no-progress
+      - run: composer lint
+      - run: composer test:unit
+
+  integration:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    strategy:
+      fail-fast: false
+      matrix:
+        nextcloud: ['33', '34', '35']
+    steps:
+      - uses: actions/checkout@v4
+      - uses: shivammathur/setup-php@v2
+        with:
+          php-version: '8.4'
+          coverage: none
+      - run: composer install --no-interaction --no-progress
+      - run: composer test:integration
+        env:
+          NEXTCLOUD_VERSION: ${{ matrix.nextcloud }}

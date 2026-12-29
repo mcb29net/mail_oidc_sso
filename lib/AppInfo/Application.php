@@ -2,11 +2,13 @@
 
 declare(strict_types=1);
 
+// SPDX-FileCopyrightText: 2026 mcb29net
 // SPDX-License-Identifier: MIT
 
 namespace OCA\MailOidcSso\AppInfo;
 
-use OCA\MailOidcSso\Listener\TokenListener;
+use OCA\MailOidcSso\Listener\LoginListener;
+use OCA\MailOidcSso\Middleware\MailMiddleware;
 use OCA\UserOIDC\Event\UserObtainedTokenEvent;
 use OCP\AppFramework\App;
 use OCP\AppFramework\Bootstrap\IBootContext;
@@ -22,8 +24,8 @@ class Application extends App implements IBootstrap {
 
 	#[\Override]
 	public function register(IRegistrationContext $context): void {
-		// Only a class name: harmless when user_oidc is not installed
-		$context->registerEventListener(UserObtainedTokenEvent::class, TokenListener::class);
+		$context->registerEventListener(UserObtainedTokenEvent::class, LoginListener::class);
+		$context->registerMiddleware(MailMiddleware::class, true);
 	}
 
 	#[\Override]

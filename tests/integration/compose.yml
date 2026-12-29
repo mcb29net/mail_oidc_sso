@@ -1,0 +1,22 @@
+# SPDX-FileCopyrightText: 2026 mcb29net
+# SPDX-License-Identifier: MIT
+name: mail-oidc-sso-test
+services:
+  stalwart:
+    image: stalwartlabs/stalwart:${STALWART_VERSION:-v1}
+    environment:
+      STALWART_RECOVERY_ADMIN: admin:admin
+      STALWART_PUBLIC_URL: https://mail.example.test
+    ports: ["127.0.0.1::8080"]
+    networks: { default: { aliases: [mail.example.test] } }
+  nextcloud:
+    image: nextcloud:${NEXTCLOUD_VERSION:-35}-apache
+    environment:
+      SQLITE_DATABASE: nextcloud
+      NEXTCLOUD_ADMIN_USER: admin
+      NEXTCLOUD_ADMIN_PASSWORD: admin
+    volumes:
+      - ./.work/certs:/certs:ro
+      - ./.work/apps/mail:/var/www/html/custom_apps/mail
+      - ./.work/apps/user_oidc:/var/www/html/custom_apps/user_oidc
+      - ../..:/var/www/html/custom_apps/mail_oidc_sso:ro

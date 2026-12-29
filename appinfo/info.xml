@@ -3,10 +3,12 @@
 	xsi:noNamespaceSchemaLocation="https://apps.nextcloud.com/schema/apps/info.xsd">
 	<id>mail_oidc_sso</id>
 	<name>Mail OIDC SSO</name>
-	<summary>Signs users in to Nextcloud Mail with the token of their OIDC login</summary>
-	<description><![CDATA[Copies the token user_oidc receives at login into the provisioned Mail account, which then authenticates over XOAUTH2. No password is stored and the user has nothing to do.]]></description>
+	<summary>Opens the Stalwart mailbox of OpenID Connect users in Nextcloud Mail</summary>
+	<description><![CDATA[When a user logs in to Nextcloud with OpenID Connect, this app signs their provisioned Mail account in to Stalwart. The user has nothing to do and Nextcloud stores no mailbox password.
+
+Requires Mail 6.0 or newer, user_oidc and Stalwart 1.4 or newer.]]></description>
 	<version>1.0.0</version>
-	<licence>mit</licence>
+	<licence>MIT</licence>
 	<author>mcb29net</author>
 	<namespace>MailOidcSso</namespace>
 	<category>integration</category>
@@ -14,9 +16,10 @@
 	<repository type="git">https://github.com/mcb29net/mail_oidc_sso.git</repository>
 	<dependencies>
 		<php min-version="8.2"/>
-		<nextcloud min-version="33" max-version="36"/>
+		<nextcloud min-version="33" max-version="35"/>
 	</dependencies>
 	<commands>
 		<command>OCA\MailOidcSso\Command\Check</command>
+		<command>OCA\MailOidcSso\Command\Configure</command>
 	</commands>
 </info>
